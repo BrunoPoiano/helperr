@@ -18,8 +18,8 @@ func Rename() {
 
 	torrents, error := qbit.List(types.Filter{
 		Category: "radarr",
-		Path:     "/downloads/radarr",
 	})
+	
 	if error != nil {
 		logs.TimeLogs("movie", true, "Getting Torrent list", false)
 		return

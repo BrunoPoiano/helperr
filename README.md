@@ -262,6 +262,7 @@ docker exec helperr ./helperr --version
 ## Features
 
 ### Torrent Relocation
+
 - Automatically moves completed torrents to proper directory structure
 - Maintains torrent seeding without breaking links
 - Handles both single-file and multi-file torrents
@@ -269,31 +270,36 @@ docker exec helperr ./helperr --version
 - Artist-based directory organization for music
 
 ### File Renaming
+
 - Renames files according to Sonarr/Radarr/Lidarr naming schemes
 - Only runs when no active torrents exist
 - Processes monitored items with existing files
 
 ### Missing Content Search
+
 - Searches for missing episodes/movies that haven't been searched recently
 - Respects `MISSING_FILES_SEARCH_INTERVAL` setting
 - Only searches for monitored content
 
 ### Unwanted File Detection
+
 - Automatically removes torrents containing unwanted extensions
 - Configurable extension list (exe, rar, iso, etc.)
 - Prevents malware/spam downloads
 
 ### Advanced Media Matching
+
 - Binary search algorithm for efficient matching
 - Handles alternate titles (important for anime/foreign content)
 - Fuzzy matching with regex patterns
 - Strips release group tags, quality info, years, etc.
 
 ### Notification System
+
 - Real-time notifications via Telegram and/or Discord
 - Logs all major operations (relocate, rename, errors)
 - Test commands available for both services
 
 ## Version
 
-Current version: **v2.1.4**
+Current version: **v2.1.5**
