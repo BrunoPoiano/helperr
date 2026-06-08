@@ -18,7 +18,6 @@ func Rename() {
 	logs.TimeLogs("music", false, "Running rename", true)
 	torrents, error := qbit.List(types.Filter{
 		Category: "lidarr",
-		Path:     "",
 	})
 
 	if error != nil {

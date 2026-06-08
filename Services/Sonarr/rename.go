@@ -15,7 +15,6 @@ func Rename() {
 	logs.TimeLogs("serie", false, "Running rename series eps", true)
 	torrents, error := qbit.List(types.Filter{
 		Category: "tv-sonarr",
-		Path:     "/downloads/tv-sonarr",
 	})
 
 	if error != nil {

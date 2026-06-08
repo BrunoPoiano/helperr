@@ -25,7 +25,7 @@ RUN { \
     echo "0 7 * * * cd /app/helperr && ./helperr rename >> /var/log/cron.log 2>&1"; \
     echo "0 8 * * * cd /app/helperr && ./helperr missing >> /var/log/cron.log 2>&1"; \
     echo "0 20 * * * cd /app/helperr && ./helperr missing >> /var/log/cron.log 2>&1"; \
-} > /etc/crontabs/root
+    } > /etc/crontabs/root
 
 # Create empty log file for cron output
 RUN touch /var/log/cron.log
