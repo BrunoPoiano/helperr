@@ -49,6 +49,7 @@ func (qbit *QbitWrapper) qbitRequest(method, url string, body io.Reader) ([]byte
 		return nil, error
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request.Header.Set("Referer", qbit.BaseURL)
 	if qbit.Cookie != nil {
 		request.AddCookie(qbit.Cookie)
 	}
@@ -89,6 +90,7 @@ func (qbit *QbitWrapper) Login(username, password string) *QbitWrapper {
 		return qbit
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request.Header.Set("Referer", qbit.BaseURL)
 	response, err := qbit.Client.Do(request)
 	if err != nil {
 		qbit.loginErr = fmt.Errorf("qBittorrent login: %w", err)
@@ -100,7 +102,7 @@ func (qbit *QbitWrapper) Login(username, password string) *QbitWrapper {
 		qbit.loginErr = err
 		return qbit
 	}
-	if response.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != "Ok." {
+	if response.StatusCode != http.StatusNoContent && (response.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != "Ok.") {
 		qbit.loginErr = fmt.Errorf("qBittorrent login failed (HTTP %d)", response.StatusCode)
 		return qbit
 	}
