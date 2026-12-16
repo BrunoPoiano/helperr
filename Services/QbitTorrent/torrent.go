@@ -100,7 +100,13 @@ func (qbit *QbitWrapper) Login(username, password string) *QbitWrapper {
 func (qbit *QbitWrapper) List(filter types.Filter) ([]types.Torrent, error) {
 	var data []types.Torrent
 
-	body, err := qbit.qbitRequest("GET", "/api/v2/torrents/info", nil)
+	// An invalid category must never turn into an unfiltered request.
+	if !filter.Category.IsValid() {
+		return data, nil
+	}
+	query := url.Values{}
+	query.Set("category", string(filter.Category))
+	body, err := qbit.qbitRequest("GET", "/api/v2/torrents/info?"+query.Encode(), nil)
 	if err != nil {
 		return data, err
 	}
