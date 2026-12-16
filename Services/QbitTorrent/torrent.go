@@ -18,6 +18,7 @@ import (
 
 type QbitWrapper struct {
 	types.QBittorrentClient
+	loginErr error
 }
 
 // QBittorrentClient creates a new QBittorrentClient.
@@ -27,7 +28,7 @@ type QbitWrapper struct {
 // Returns:
 //   - *QbitWrapper: A pointer to the new QbitWrapper.
 func QBittorrentClient(values types.QBittorrentClient) *QbitWrapper {
-	return &QbitWrapper{values}
+	return &QbitWrapper{QBittorrentClient: values}
 }
 
 // qbitRequest makes a request to the qBittorrent API.
@@ -40,24 +41,31 @@ func QBittorrentClient(values types.QBittorrentClient) *QbitWrapper {
 //   - body: The response body as a byte slice.
 //   - error: An error if the request fails.
 func (qbit *QbitWrapper) qbitRequest(method, url string, body io.Reader) ([]byte, error) {
+	if qbit.loginErr != nil {
+		return nil, qbit.loginErr
+	}
 	request, error := http.NewRequest(method, qbit.BaseURL+url, body)
 	if error != nil {
 		return nil, error
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	request.AddCookie(qbit.Cookie)
+	if qbit.Cookie != nil {
+		request.AddCookie(qbit.Cookie)
+	}
 
 	response, error := qbit.Client.Do(request)
 	if error != nil {
 		return nil, error
 	}
 
+	defer response.Body.Close()
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return nil, fmt.Errorf("qBittorrent %s %s: HTTP %d", method, url, response.StatusCode)
+	}
 	responseBody, error := io.ReadAll(response.Body)
 	if error != nil {
 		return nil, error
 	}
-	defer response.Body.Close()
-
 	return responseBody, nil
 }
 
@@ -73,20 +81,33 @@ func (qbit *QbitWrapper) Login(username, password string) *QbitWrapper {
 	data.Set("username", username)
 	data.Set("password", password)
 
-	request, error := http.NewRequest("POST", qbit.BaseURL+"/api/v2/auth/login", strings.NewReader(data.Encode()))
-	if error != nil {
+	qbit.loginErr = nil
+	qbit.Cookie = nil
+	request, err := http.NewRequest("POST", qbit.BaseURL+"/api/v2/auth/login", strings.NewReader(data.Encode()))
+	if err != nil {
+		qbit.loginErr = err
 		return qbit
 	}
-
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	request.AddCookie(qbit.Cookie)
-
-	response, error := qbit.Client.Do(request)
-	if error != nil {
+	response, err := qbit.Client.Do(request)
+	if err != nil {
+		qbit.loginErr = fmt.Errorf("qBittorrent login: %w", err)
 		return qbit
 	}
-
-	qbit.Cookie = response.Cookies()[0]
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		qbit.loginErr = err
+		return qbit
+	}
+	if response.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != "Ok." {
+		qbit.loginErr = fmt.Errorf("qBittorrent login failed (HTTP %d)", response.StatusCode)
+		return qbit
+	}
+	// Local authentication bypass may succeed without returning a cookie.
+	if cookies := response.Cookies(); len(cookies) > 0 {
+		qbit.Cookie = cookies[0]
+	}
 	return qbit
 }
 
@@ -192,7 +213,7 @@ func (qbit *QbitWrapper) TorrentsContents(hash string) ([]types.TorrentContent, 
 	data := url.Values{}
 	data.Set("hash", hash)
 
-	body, err := qbit.qbitRequest("POST", "/api/v2/torrents/files", strings.NewReader(data.Encode()))
+	body, err := qbit.qbitRequest("GET", "/api/v2/torrents/files?"+data.Encode(), nil)
 	if err != nil {
 		return torrentContents, err
 	}
