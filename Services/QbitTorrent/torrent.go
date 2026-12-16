@@ -109,8 +109,8 @@ func (qbit *QbitWrapper) List(filter types.Filter) ([]types.Torrent, error) {
 		return data, err
 	}
 
-	filtered := qbit.RemoveUndesiredExtentions(data)
-	filtered = utils.FilteredTorrentList(filtered, filter)
+	filtered := utils.FilteredTorrentList(data, filter)
+	filtered = qbit.RemoveUndesiredExtentions(filtered)
 
 	return filtered, nil
 }
