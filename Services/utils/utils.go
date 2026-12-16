@@ -278,7 +278,9 @@ func ParseUndesiredExtentions(raw string) map[string]bool {
 
 	for _, item := range strings.Split(rawTrimed, ",") {
 		n := strings.Trim(item, " ")
-		values[n] = true
+		if n != "" {
+			values[n] = true
+		}
 	}
 
 	return values
